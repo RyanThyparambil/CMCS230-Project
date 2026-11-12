@@ -2,7 +2,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.UUID;
 
-public class Patient {
+public class Patient implements IdentifiedObject {
     private PatientIdentity id;
     private UUID uuid;
     private PrescriptionList prescriptions;
@@ -27,6 +27,22 @@ public class Patient {
 
     public PrescriptionList getPrescriptionList(){
         return prescriptions;
+    }
+
+    public boolean match(IdentifiedObject other){
+        if(!(other instanceof Patient)){
+            return false;
+        }
+        Patient pat=(Patient)other;
+        return id.match(pat.getPatientIdentity());
+    }
+
+    public boolean isLessThan(IdentifiedObject other){
+        if(!(other instanceof Patient)){
+            return false;
+        }
+        Patient pat=(Patient)other;
+        return id.isLessThan(pat.getPatientIdentity());
     }
 
     public String toCSV() {

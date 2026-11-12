@@ -1,71 +1,36 @@
 import java.io.*;
 
 public class PatientList {
-    private Patient[] patientArray;
+    private BinarySearchTree tree;
     private final int maxPatients=1000;
-    private int nextIndex=0;
+    private int count=0;
 
     public PatientList(){
-        patientArray=new Patient[maxPatients];
+        tree=new BinarySearchTree();
     }
     public boolean add(Patient pat){
-        return addOrdered(pat);
-    }
-    private boolean addOrdered(Patient pat){
-        if (nextIndex>=patientArray.length){return false;}
-        int currentIndex=nextIndex-1;
-        while(currentIndex>=0&&patientArray[currentIndex].getPatientIdentity().isLessThan(pat.getPatientIdentity()) == false && patientArray[currentIndex].getPatientIdentity().match(pat.getPatientIdentity()) == false){
-            patientArray[currentIndex+1]=patientArray[currentIndex];
-            currentIndex--;
-        }
-        patientArray[currentIndex+1]=pat;
-        nextIndex++;
+        if(pat==null||count>=maxPatients){return false;}
+        if(tree.find(pat)!=null){return false;}
+        tree.add(pat);
+        count++;
         return true;
     }
 
     public Patient find(PatientIdentity ID){
-        return binarySearch(ID);
-
-    }
-    private Patient binarySearch(PatientIdentity ID){
-        int lower=0;
-        int upper=nextIndex-1;
-
-        while(upper>=lower){
-            int mid=(upper+lower)/2;
-            PatientIdentity midID=patientArray[mid].getPatientIdentity();
-            if(midID.match(ID)){
-                return patientArray[mid];
-            }
-            if(midID.isLessThan(ID)){
-                lower=mid+1;
-            }
-            else{
-                upper=mid-1;
-            }
-        }
-        return null;
+        Patient standIn=new Patient(ID);
+        return (Patient)tree.find(standIn);
     }
 
     public class Iterator{
-        private int index;
+        private BinarySearchTree.Iterator treeIterator;
         public Iterator(){
-            index=0;
+            treeIterator=tree.new Iterator();
         }
         public Patient next(){
-            if((index >= nextIndex) || (patientArray[index] == null)){
-                return null;
-            }
-            Patient result=patientArray[index];
-            index++;
-            return result;
+            return (Patient)treeIterator.next();
         }
         public Patient peek(){
-            if(index>=nextIndex){
-                return null;
-            }
-            return patientArray[index];
-
+            return (Patient)treeIterator.peek();
         }
     }
 
@@ -92,17 +57,14 @@ public class PatientList {
 
     public boolean importFromFile(String filename){
         boolean r=true;
-        Patient[] b=new Patient[maxPatients];
-        int bCount=0;
         BufferedReader reader=null;
         try {
             reader = new BufferedReader(new FileReader(new File(filename)));
             String line;
             while ((line = reader.readLine()) != null) {
                 Patient pat = Patient.makePatient(line);
-                if (pat != null && bCount < b.length) {
-                    b[bCount] = pat;
-                    bCount++;
+                if (pat != null) {
+                    add(pat);
                 }
             }
             reader.close();
@@ -110,91 +72,12 @@ public class PatientList {
             e.printStackTrace();
             r=false;
         }
-        if(r){
-            mergeSort(b,0,bCount-1);
-            mergeIntoList(b,bCount);
-        }
         return r;
     }
 
     public boolean importPrescriptionsFromFile(String filename){
         PrescriptionReader reader=new PrescriptionReader(this);
         return reader.read(filename);
-    }
-
-    private void mergeSort(Patient[] arr,int left, int right){
-        if(left<right){
-            int mid=(left+right)/2;
-            mergeSort(arr,left,mid);
-            mergeSort(arr,mid+1,right);
-            merge(arr,left,mid,right);
-        }
-    }
-    private void merge(Patient[] arr,int left,int mid,int right){
-        int n1=mid-left+1;
-        int n2=right-mid;
-        Patient[] l=new Patient[n1];
-        Patient[] r=new Patient[n2];
-        for(int i=0;i<n1;i++){l[i]=arr[left+i];}
-        for(int j=0;j<n2;j++){r[j]=arr[mid+1+j];}
-        int i=0;
-        int j=0;
-        int k=left;
-        while(i<n1&&j<n2){
-            PatientIdentity idL=l[i].getPatientIdentity();
-            PatientIdentity idR=r[j].getPatientIdentity();
-            if(idL.isLessThan(idR)||idL.match(idR)){
-                arr[k]=l[i];
-                i++;
-            }
-            else{
-                arr[k]=r[j];
-                j++;
-            }
-            k++;
-        }
-        while(i<n1){
-            arr[k]=l[i];
-            i++;
-            k++;
-        }
-        while(j<n2){
-            arr[k]=r[j];
-            j++;
-            k++;
-        }
-    }
-
-    private void mergeIntoList(Patient[] sortedBuffer,int bufferC){
-        Patient[] merged=new Patient[maxPatients];
-        int i=0;
-        int j=0;
-        int k=0;
-        while(i<nextIndex&&j<bufferC&&k<maxPatients){
-            PatientIdentity idA=patientArray[i].getPatientIdentity();
-            PatientIdentity idB=sortedBuffer[j].getPatientIdentity();
-            if(idA.isLessThan(idB)|| idA.match(idB)){
-                merged[k]=patientArray[i];
-                i++;
-            }
-            else{
-                merged[k]=sortedBuffer[j];
-                j++;
-            }
-            k++;
-        }
-        while(i<nextIndex&&k<maxPatients){
-            merged[k]=patientArray[i];
-            i++;
-            k++;
-        }
-        while (j<bufferC&&k<maxPatients){
-            merged[k]=sortedBuffer[j];
-            j++;
-            k++;
-        }
-        patientArray=merged;
-        nextIndex=k;
     }
 
 }

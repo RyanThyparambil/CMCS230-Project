@@ -3,14 +3,15 @@ public class BinarySearchTree {
     public BinarySearchTree(){
         root=null;
     }
-    public void add(Patient pat){
-        if(pat==null){return;}
-        root=addNode(root, new TreeNode(pat));
+    public void add(IdentifiedObject obj){
+        if(obj==null){return;}
+        root=addNode(root, new TreeNode(obj));
     }
-    public Patient find(PatientIdentity i){
-        TreeNode node=findNode(root,i);
+    public IdentifiedObject find(IdentifiedObject obj){
+        if(obj==null){return null;}
+        TreeNode node=findNode(root,obj);
         if(node!=null){
-            return node.patient;
+            return node.data;
         }
         return null;
     }
@@ -18,37 +19,65 @@ public class BinarySearchTree {
         if(r==null){
             return n;
         }
-        PatientIdentity rID=r.patient.getPatientIdentity();
-        PatientIdentity nID=n.patient.getPatientIdentity();
-        if(nID.isLessThan(rID)){
+        if(n.data.isLessThan(r.data)){
             r.left=addNode(r.left,n);
         }
-        else if(rID.isLessThan(nID)){
+        else if(r.data.isLessThan(n.data)){
             r.right=addNode(r.right,n);
         }
         return r;
     }
 
-    private TreeNode findNode(TreeNode root, PatientIdentity ID){
+    private TreeNode findNode(TreeNode root, IdentifiedObject ID){
         if(root==null){
             return null;
         }
-        PatientIdentity rootID=root.patient.getPatientIdentity();
-        if(ID.match(rootID)){
+        if(ID.match(root.data)){
             return root;
         }
-        if(ID.isLessThan(rootID)){
+        if(ID.isLessThan(root.data)){
             return findNode(root.left,ID);
         }
         return findNode(root.right,ID);
     }
 
+    private void findLeftmost(TreeNode startingNode, Stack<TreeNode> stack){
+        TreeNode node=startingNode;
+        while(node!=null){
+            stack.push(node);
+            node=node.left;
+        }
+    }
+
+    public class Iterator{
+        private Stack<TreeNode> iterationStack;
+        public Iterator(){
+            iterationStack=new Stack<TreeNode>(1024);
+            findLeftmost(root,iterationStack);
+        }
+        public IdentifiedObject next(){
+            TreeNode returnNode=iterationStack.pop();
+            if(returnNode==null){
+                return null;
+            }
+            findLeftmost(returnNode.right,iterationStack);
+            return returnNode.data;
+        }
+        public IdentifiedObject peek(){
+            TreeNode node=iterationStack.peek();
+            if(node==null){
+                return null;
+            }
+            return node.data;
+        }
+    }
+
     private class TreeNode{
-        public Patient patient;
+        public IdentifiedObject data;
         public TreeNode left;
         public TreeNode right;
-        public TreeNode(Patient pat){
-            patient=pat;
+        public TreeNode(IdentifiedObject obj){
+            data=obj;
             left=null;
             right=null;
         }

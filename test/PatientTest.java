@@ -101,4 +101,31 @@ public class PatientTest {
         assertEquals(original.getUUID(), copy.getUUID());
     }
 
+
+    @Test
+    public void testMatchComparesIdentitiesNotUUIDs() {
+        PatientIdentity identity = new PatientIdentity(new StandardName("Alice", "Smith"), new Date(0));
+        Patient a = new Patient(identity);
+        Patient b=new Patient(new PatientIdentity(new StandardName("Alice", "Smith"), new Date(0)));
+        assertTrue(a.match(b));
+        assertFalse(a.isLessThan(b));
+        assertFalse(b.isLessThan(a));
+    }
+
+    @Test
+    public void testIsLessThanOrdersByIdentity() {
+        Patient a = new Patient(new PatientIdentity(new StandardName("Alice", "Adams"), new Date(0)));
+        Patient b= new Patient(new PatientIdentity(new StandardName("Bob", "Baker"), new Date(0)));
+        assertTrue(a.isLessThan(b));
+        assertFalse(b.isLessThan(a));
+        assertFalse(a.match(b));
+    }
+
+    @Test
+    public void testPatientWorksAsIdentifiedObject() {
+        Patient a =new Patient(new PatientIdentity(new StandardName("Alice", "Adams"), new Date(0)));
+        IdentifiedObject obj= a;
+        assertTrue(obj.match(a));
+    }
+
 }

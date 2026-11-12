@@ -275,4 +275,17 @@ public class PatientListTest {
         new File(filename).delete();
     }
 
+    @Test
+    public void testAddDuplicateIdentityReturnsFalse(){
+        PatientList list=new PatientList();
+        PatientIdentity id=new PatientIdentity(new StandardName("Alice", "Adams"),new Date(0));
+        Patient first=new Patient(id);
+        assertTrue(list.add(first));
+        assertFalse(list.add(new Patient(new PatientIdentity(new StandardName("Alice", "Adams"),new Date(0)))));
+        assertSame(first,list.find(id));
+        PatientList.Iterator iter=list.new Iterator();
+        assertSame(first,iter.next());
+        assertNull(iter.next());
+    }
+
 }
